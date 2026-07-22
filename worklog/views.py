@@ -13,7 +13,7 @@ class WorkItemViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"])
     def stats(self, request):
-        resolved = self.get_queryset().filter(status="resolved", resolved_at__isnull=False)
+        resolved = self.get_queryset().filter(status="resolved")
         durations = resolved.annotate(
             resolution_time=ExpressionWrapper(
                 F("resolved_at") - F("created_at"), output_field=DurationField()
@@ -25,4 +25,6 @@ class WorkItemViewSet(viewsets.ModelViewSet):
             return Response({"count": 0, "avg_resolution_seconds": None})
 
         avg_seconds = sum(d.total_seconds() for d in durations) / len(durations)
-        return Response({"count": len(durations), "avg_resolution_seconds": avg_seconds})
+        return Response(
+            {"count": len(durations), "avg_resolution_seconds": avg_seconds}
+        )
