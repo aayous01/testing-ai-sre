@@ -11,6 +11,13 @@ class WorkItemViewSet(viewsets.ModelViewSet):
     queryset = WorkItem.objects.all()
     serializer_class = WorkItemSerializer
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        priority = self.request.query_params.get("priority")
+        if priority:
+            queryset = queryset.filter(priority=int(priority))
+        return queryset
+
     @action(detail=False, methods=["get"])
     def stats(self, request):
         resolved = self.get_queryset().filter(status="resolved")
