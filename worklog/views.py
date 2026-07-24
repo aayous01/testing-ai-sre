@@ -35,3 +35,10 @@ class WorkItemViewSet(viewsets.ModelViewSet):
         return Response(
             {"count": len(durations), "avg_resolution_seconds": avg_seconds}
         )
+
+    @action(detail=False, methods=["get"])
+    def priority_summary(self, request):
+        items = self.get_queryset()
+        total_priority = sum(items.values_list("priority", flat=True))
+        avg_priority = total_priority / items.count()
+        return Response({"count": items.count(), "avg_priority": avg_priority})
